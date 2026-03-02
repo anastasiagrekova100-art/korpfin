@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Тест: Курсовая стоимость ЦБ</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f4f9; display: flex; justify-content: center; padding: 20px; }
+        #quiz-container { background: white; width: 100%; max-width: 600px; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        h2 { color: #2c3e50; font-size: 1.4em; margin-bottom: 20px; }
+        .option { 
+            display: block; width: 100%; padding: 15px; margin: 10px 0; 
+            border: 2px solid #e0e0e0; border-radius: 8px; cursor: pointer; 
+            transition: 0.3s; text-align: left; font-size: 16px; background: none;
+        }
+        .option:hover { background: #f8f9fa; border-color: #3498db; }
+        .correct { background: #d4edda !important; border-color: #28a745 !important; color: #155724; position: relative; }
+        .wrong { background: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+        #explanation { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; background: #e7f3ff; color: #0c5460; font-style: italic; }
+        #next-btn { 
+            margin-top: 20px; padding: 12px 25px; background: #3498db; color: white; 
+            border: none; border-radius: 5px; cursor: pointer; display: none; float: right;
+        }
+        #next-btn:hover { background: #2980b9; }
+        .progress { font-size: 12px; color: #95a5a6; text-transform: uppercase; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div class="progress" id="progress">Вопрос 1 из 10</div>
+    <h2 id="question">Текст вопроса</h2>
+    <div id="options"></div>
+    <div id="explanation"></div>
+    <button id="next-btn" onclick="nextQuestion()">Следующий вопрос →</button>
+</div>
+
+<script>
+const quizData = [
+    {
+        q: "Как называется рыночная цена ценной бумаги, складывающаяся на бирже?",
+        a: ["Курсовая стоимость", "Номинальная стоимость", "Эмиссионная цена"],
+        correct: 0,
+        exp: "Именно курсовая стоимость отражает текущий баланс спроса и предложения на рынке."
+    },
+    {
+        q: "Как изменится цена облигаций при существенном росте процентных ставок в банках?",
+        a: ["Вырастет", "Снизится", "Не изменится"],
+        correct: 1,
+        exp: "При росте ставок старые облигации с низким купоном становятся менее выгодными, и их цена падает."
+    },
+    {
+        q: "Что из перечисленного является ВНЕШНИМ фактором для стоимости акций?",
+        a: ["Уровень инфляции в стране", "Размер выплачиваемых дивидендов", "Смена руководства компании"],
+        correct: 0,
+        exp: "Инфляция — это макроэкономический фактор, который не зависит от решений конкретной компании."
+    },
+    {
+        q: "Что такое «спрэд» в контексте котировок?",
+        a: ["Налог на операции", "Разница между ценой спроса и предложения", "Сумма чистой прибыли"],
+        correct: 1,
+        exp: "Чем меньше спрэд, тем выше ликвидность ценной бумаги."
+    },
+    {
+        q: "Торговля ценной бумагой «с премией» означает, что её курс:",
+        a: ["Выше номинала", "Ниже номинала", "Равен номиналу"],
+        correct: 0,
+        exp: "Премия (ажио) возникает при высоком спросе на инвестиционно привлекательный актив."
+    },
+    {
+        q: "Как высокая инфляция влияет на привлекательность облигаций?",
+        a: ["Повышает её", "Отрицательно (снижает реальный доход)", "Никак не влияет"],
+        correct: 1,
+        exp: "Инфляция обесценивает фиксированные процентные платежи по облигациям."
+    },
+    {
+        q: "Основной внутренний фактор роста курса акций в долгосрочном периоде:",
+        a: ["Рост чистой прибыли", "Изменение названия", "Увеличение штата сотрудников"],
+        correct: 0,
+        exp: "Прибыль — главный источник дивидендов и показатель эффективности бизнеса."
+    },
+    {
+        q: "Обратный выкуп акций компанией (buyback) обычно приводит к:",
+        a: ["Падению курса", "Росту курса", "Замораживанию торгов"],
+        correct: 1,
+        exp: "Сокращение количества акций в обращении увеличивает доход на каждую оставшуюся бумагу."
+    },
+    {
+        q: "Что характеризует фондовый индекс (например, Индекс МосБиржи)?",
+        a: ["Цену самой дорогой акции", "Общую динамику цен крупнейших компаний", "Ставку рефинансирования"],
+        correct: 1,
+        exp: "Индекс показывает «среднюю температуру» по рынку или конкретной отрасли."
+    },
+    {
+        q: "Рыночная капитализация корпорации — это:",
+        a: ["Сумма всех её долгов", "Цена одной акции × количество акций в обращении", "Стоимость зданий и оборудования"],
+        correct: 1,
+        exp: "Это совокупная рыночная стоимость компании как объекта купли-продажи."
+    }
+];
+
+let currentQ = 0;
+
+function loadQuestion() {
+    const qData = quizData[currentQ];
+    document.getElementById("progress").innerText = `Вопрос ${currentQ + 1} из 10`;
+    document.getElementById("question").innerText = qData.q;
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+    document.getElementById("explanation").style.display = "none";
+    document.getElementById("next-btn").style.display = "none";
+
+    qData.a.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(index, btn);
+        optionsDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(index, btn) {
+    const correct = quizData[currentQ].correct;
+    const allBtns = document.querySelectorAll(".option");
+    
+    allBtns.forEach(b => b.disabled = true); // Блокируем кнопки после нажатия
+
+    if (index === correct) {
+        btn.classList.add("correct");
+    } else {
+        btn.classList.add("wrong");
+        allBtns[correct].classList.add("correct"); // Подсвечиваем правильный
+    }
+
+    const exp = document.getElementById("explanation");
+    exp.innerText = quizData[currentQ].exp;
+    exp.style.display = "block";
+    document.getElementById("next-btn").style.display = "block";
+}
+
+function nextQuestion() {
+    currentQ++;
+    if (currentQ < quizData.length) {
+        loadQuestion();
+    } else {
+        document.getElementById("quiz-container").innerHTML = "<h2>Тест завершен!</h2><p>Вы молодцы!</p>";
+    }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
